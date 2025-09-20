@@ -1,0 +1,15 @@
+[
+  {
+    "id": "1758380764654-263",
+    "title": "Remera",
+    "description": "Remera de algodón",
+    "code": "REM-001",
+    "price": 1200,
+    "status": true,
+    "stock": 10,
+    "category": "indumentaria",
+    "thumbnails": [
+      "/images/remera1.jpg"
+    ]
+  }
+]

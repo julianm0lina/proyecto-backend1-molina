@@ -1,0 +1,20 @@
+{{! views/realTimeProducts.handlebars }}
+<h2>Lista Dinámica</h2>
+<ul id="productList">
+    </ul>
+
+<h3>Agregar Producto</h3>
+<form id="addProductForm">
+    <input type="text" name="title" placeholder="Título" required>
+    <input type="text" name="description" placeholder="Descripción" required>
+    <input type="number" name="price" step="0.01" placeholder="Precio" required>
+    <input type="text" name="code" placeholder="Código Único" required>
+    <input type="number" name="stock" placeholder="Stock" required>
+    <button type="submit">Agregar Producto</button>
+</form>
+
+<h3>Eliminar Producto</h3>
+<form id="deleteProductForm">
+    <input type="number" name="id" placeholder="ID del Producto a eliminar" required>
+    <button type="submit">Eliminar Producto</button>
+</form>

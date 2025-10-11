@@ -1,54 +1,42 @@
-const express = require('express');
-const router = express.Router();
-const ProductManager = require('../managers/ProductManager');
-const pm = new ProductManager();
+// routes/products.router.js
+import { Router } from 'express';
+import ProductManager from '../managers/ProductManager.js';
+import path from 'path';
 
-router.get('/', async (req, res) => {
-  try {
-    const all = await pm.getAll();
-    res.json(all);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
+const router = Router();
+const __dirname = path.dirname(new URL(import.meta.url).pathname.substring(1));
+const productManager = new ProductManager(path.join(__dirname, '../data/products.json'));
 
-router.get('/:pid', async (req, res) => {
-  try {
-    const product = await pm.getById(req.params.pid);
-    if (!product) return res.status(404).json({ error: 'Producto no encontrado' });
-    res.json(product);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
+// Endpoint POST para crear un producto
 router.post('/', async (req, res) => {
-  try {
-    const created = await pm.addProduct(req.body);
-    res.status(201).json(created);
-  } catch (err) {
-    res.status(400).json({ error: err.message });
-  }
+    try {
+        const newProduct = await productManager.addProduct(req.body);
+        
+        // Emitimos el evento a todos los clientes con la lista actualizada
+        const updatedProducts = await productManager.getProducts();
+        req.io.emit('updateProducts', updatedProducts);
+
+        res.status(201).json({ status: 'success', payload: newProduct });
+    } catch (error) {
+        res.status(500).json({ status: 'error', message: error.message });
+    }
 });
 
-router.put('/:pid', async (req, res) => {
-  try {
-    const updated = await pm.updateProduct(req.params.pid, req.body);
-    if (!updated) return res.status(404).json({ error: 'Producto no encontrado' });
-    res.json(updated);
-  } catch (err) {
-    res.status(400).json({ error: err.message });
-  }
-});
-
+// Endpoint DELETE para eliminar un producto
 router.delete('/:pid', async (req, res) => {
-  try {
-    const ok = await pm.deleteProduct(req.params.pid);
-    if (!ok) return res.status(404).json({ error: 'Producto no encontrado' });
-    res.json({ message: 'Producto eliminado' });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
+    try {
+        const productId = parseInt(req.params.pid);
+        await productManager.deleteProduct(productId);
+
+        // Emitimos el evento a todos los clientes con la lista actualizada
+        const updatedProducts = await productManager.getProducts();
+        req.io.emit('updateProducts', updatedProducts);
+
+        res.status(200).json({ status: 'success', message: `Producto ID ${productId} eliminado` });
+    } catch (error) {
+        res.status(500).json({ status: 'error', message: error.message });
+    }
 });
 
-module.exports = router;
+
+export default router;

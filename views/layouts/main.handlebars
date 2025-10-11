@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{title}}</title>
+    <style>
+      body{font-family:sans-serif;margin:2rem;background-color:#f4f4f9}
+      h1,h2,h3{color:#333}
+      ul{list-style:none;padding:0}
+      li{background-color:#fff;border:1px solid #ddd;padding:12px;margin-bottom:8px;border-radius:5px;box-shadow:0 2px 4px rgba(0,0,0,.05)}
+      form{margin-top:2rem;padding:1.5rem;border:1px solid #ddd;border-radius:5px;background-color:#fff}
+      input{display:block;width:calc(100% - 20px);padding:10px;margin-bottom:10px;border:1px solid #ccc;border-radius:4px}
+      button{padding:10px 15px;background-color:#007bff;color:white;border:none;border-radius:4px;cursor:pointer}
+      button:hover{background-color:#0056b3}
+    </style>
+</head>
+<body>
+    <h1>{{title}}</h1>
+    <hr>
+    
+    {{{body}}}
+
+    <script src="/socket.io/socket.io.js"></script>
+
+    {{#if isRealTime}}
+      <script src="/js/index.js"></script>
+    {{/if}}
+</body>
+</html>

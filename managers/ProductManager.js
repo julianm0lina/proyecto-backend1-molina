@@ -1,104 +1,53 @@
-const fs = require('fs').promises;
-const path = require('path');
+// managers/ProductManager.js
+import { promises as fs } from 'fs';
 
-class ProductManager {
-  constructor(filename = 'data/products.json') {
-    this.path = path.resolve(filename);
-  }
-
-  async _readFile() {
-    try {
-      const content = await fs.readFile(this.path, 'utf-8');
-      return JSON.parse(content || '[]');
-    } catch (err) {
-      if (err.code === 'ENOENT') {
-        await this._writeFile([]);
-        return [];
-      }
-      throw err;
-    }
-  }
-
-  async _writeFile(data) {
-    await fs.mkdir(path.dirname(this.path), { recursive: true });
-    await fs.writeFile(this.path, JSON.stringify(data, null, 2), 'utf-8');
-  }
-
-  _generateId() {
-    // Id único basado en timestamp + random (string)
-    return `${Date.now()}-${Math.floor(Math.random()*1000)}`;
-  }
-
-  async getAll() {
-    return await this._readFile();
-  }
-
-  async getById(id) {
-    const items = await this._readFile();
-    return items.find(p => String(p.id) === String(id)) || null;
-  }
-
-  async addProduct(productData) {
-    const required = ['title','description','code','price','status','stock','category'];
-    for (const field of required) {
-      if (productData[field] === undefined) {
-        throw new Error(`Falta campo requerido: ${field}`);
-      }
+export default class ProductManager {
+    constructor(path) {
+        this.path = path;
     }
 
-    const items = await this._readFile();
-
-    // check code uniqueness (optional)
-    if (items.some(p => p.code === productData.code)) {
-      throw new Error('El code del producto ya existe');
+    async getProducts() {
+        try {
+            const data = await fs.readFile(this.path, 'utf-8');
+            return JSON.parse(data);
+        } catch (error) {
+            if (error.code === 'ENOENT') {
+                return [];
+            }
+            throw error;
+        }
     }
 
-    const newProduct = {
-      id: this._generateId(),
-      title: productData.title,
-      description: productData.description,
-      code: productData.code,
-      price: Number(productData.price),
-      status: Boolean(productData.status),
-      stock: Number(productData.stock),
-      category: productData.category,
-      thumbnails: Array.isArray(productData.thumbnails) ? productData.thumbnails : []
-    };
+    async addProduct(product) {
+        const products = await this.getProducts();
+        
+        const newId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
 
-    items.push(newProduct);
-    await this._writeFile(items);
-    return newProduct;
-  }
+        const newProduct = {
+            id: newId,
+            title: product.title,
+            description: product.description,
+            price: product.price,
+            thumbnail: product.thumbnail || [],
+            code: product.code,
+            stock: product.stock,
+            status: true,
+        };
 
-  async updateProduct(id, updateData) {
-    const items = await this._readFile();
-    const idx = items.findIndex(p => String(p.id) === String(id));
-    if (idx === -1) return null;
-
-    // no permitir cambiar id
-    const { id: _ignore, ...rest } = updateData;
-    const updated = { ...items[idx], ...rest };
-    // ensure types
-    if (updated.price !== undefined) updated.price = Number(updated.price);
-    if (updated.stock !== undefined) updated.stock = Number(updated.stock);
-    if (updated.status !== undefined) updated.status = Boolean(updated.status);
-    if (updated.thumbnails && !Array.isArray(updated.thumbnails)) {
-      updated.thumbnails = [];
+        products.push(newProduct);
+        await fs.writeFile(this.path, JSON.stringify(products, null, 2));
+        return newProduct;
     }
 
-    items[idx] = updated;
-    await this._writeFile(items);
-    return updated;
-  }
+    async deleteProduct(id) {
+        let products = await this.getProducts();
+        const productIndex = products.findIndex(p => p.id === id);
 
-  async deleteProduct(id) {
-    const items = await this._readFile();
-    const idx = items.findIndex(p => String(p.id) === String(id));
-    if (idx === -1) return false;
-    items.splice(idx,1);
-    await this._writeFile(items);
-    return true;
-  }
+        if (productIndex === -1) {
+            throw new Error(`Producto con ID ${id} no encontrado.`);
+        }
+
+        products.splice(productIndex, 1);
+        await fs.writeFile(this.path, JSON.stringify(products, null, 2));
+    }
 }
-
-module.exports = ProductManager;

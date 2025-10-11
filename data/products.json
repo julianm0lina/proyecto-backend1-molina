@@ -1,15 +1,22 @@
 [
   {
-    "id": "1758380764654-263",
-    "title": "Remera",
-    "description": "Remera de algodón",
-    "code": "REM-001",
-    "price": 1200,
-    "status": true,
-    "stock": 10,
-    "category": "indumentaria",
-    "thumbnails": [
-      "/images/remera1.jpg"
-    ]
+    "id": null,
+    "title": "hasdjh",
+    "description": "jaskdj",
+    "price": 787,
+    "thumbnail": [],
+    "code": "6",
+    "stock": 768,
+    "status": true
+  },
+  {
+    "id": 1,
+    "title": "desodorante",
+    "description": "desodorante en bolilla",
+    "price": 5555,
+    "thumbnail": [],
+    "code": "678",
+    "stock": 6,
+    "status": true
   }
 ]

@@ -1,33 +1,64 @@
-<h1>{{title}}</h1>
+<h1>Lista de Productos</h1>
 
-{{! --- Controles de Paginación --- }}
-<div class="pagination">
+{{! ------------------------------------------ }}
+{{! 1. FORMULARIO DE FILTRO Y ORDENAMIENTO (Nuevo) }}
+{{! ------------------------------------------ }}
+<form method="GET" action="/products" style="margin-bottom: 20px; border: 1px solid #ccc; padding: 15px; display: inline-block;">
+    <label for="query">Buscar por Categoría o Disponibilidad (true/false):</label>
+    <input type="text" name="query" id="query" placeholder="Ej: Electrónica o true">
+    
+    <label for="sort">Ordenar por Precio:</label>
+    <select name="sort" id="sort">
+        <option value="">(Sin ordenar)</option>
+        <option value="asc">Menor a Mayor (ASC)</option>
+        <option value="desc">Mayor a Menor (DESC)</option>
+    </select>
+    
+    <label for="limit">Productos por página:</label>
+    <input type="number" name="limit" id="limit" value="{{pagination.limit}}" min="1" max="100" style="width: 50px;">
+    
+    <button type="submit">Aplicar Filtros</button>
+    
+    {{! Botón para limpiar los filtros }}
+    <a href="/products" style="margin-left: 10px; text-decoration: none; padding: 5px 10px; border: 1px solid #aaa;">Limpiar Filtros</a>
+</form>
+
+<hr>
+
+{{! ------------------------------------------ }}
+{{! 2. CONTROLES DE PAGINACIÓN }}
+{{! ------------------------------------------ }}
+<div class="pagination" style="margin-top: 15px; margin-bottom: 15px;">
     {{#if pagination.hasPrevPage}}
         <a href="{{pagination.prevLink}}">« Anterior</a>
     {{else}}
-        <span>« Anterior</span>
+        <span style="color: #999;">« Anterior</span>
     {{/if}}
     
-    <span>Página {{pagination.page}} de {{pagination.totalPages}}</span>
+    <span style="margin: 0 15px;">Página {{pagination.page}} de {{pagination.totalPages}}</span>
     
     {{#if pagination.hasNextPage}}
         <a href="{{pagination.nextLink}}">Siguiente »</a>
     {{else}}
-        <span>Siguiente »</span>
+        <span style="color: #999;">Siguiente »</span>
     {{/if}}
 </div>
 
-{{! --- Lista de Productos --- }}
-<div class="product-list">
+{{! ------------------------------------------ }}
+{{! 3. LISTA DE PRODUCTOS }}
+{{! ------------------------------------------ }}
+<div class="product-list" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
     {{#each products}}
-        <div class="product-card">
+        <div class="product-card" style="border: 1px solid #ddd; padding: 15px;">
             <h3>{{this.title}}</h3>
-            <p>Categoría: {{this.category}}</p>
-            <p>Precio: ${{this.price}}</p>
-            <p>Disponibilidad: {{#if this.status}}Disponible{{else}}Agotado{{/if}}</p>
+            <p>Categoría: **{{this.category}}**</p>
+            <p>Precio: **${{this.price}}**</p>
+            <p>Disponibilidad: {{#if this.status}}Disponible{{else}}**Agotado**{{/if}}</p>
             
-            {{! Opción: Link a detalle }}
             <a href="/products/{{this._id}}">Ver Detalles</a>
         </div>
+    {{else}}
+        {{! Mensaje si no se encuentran productos }}
+        <p style="color: red; grid-column: 1 / span 3;">No se encontraron productos con los filtros aplicados.</p>
     {{/each}}
 </div>

@@ -1,0 +1,17 @@
+<h1>{{title}} (ID: {{cart._id}})</h1>
+
+{{#if cart.products.length}}
+    <div class="cart-list">
+        {{#each cart.products}}
+            <div class="cart-item">
+                <h4>{{this.product.title}}</h4>
+                <p>Cantidad: {{this.quantity}}</p>
+                <p>Precio Unitario: ${{this.product.price}}</p>
+            </div>
+            <hr>
+        {{/each}}
+    </div>
+    <button onclick="emptyCart('{{cart._id}}')">Vaciar Carrito</button>
+{{else}}
+    <p>Tu carrito está vacío.</p>
+{{/if}}

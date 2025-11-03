@@ -3,28 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{title}}</title>
+    <title>{{title}} - Ecommerce</title>
     <style>
-      body{font-family:sans-serif;margin:2rem;background-color:#f4f4f9}
-      h1,h2,h3{color:#333}
-      ul{list-style:none;padding:0}
-      li{background-color:#fff;border:1px solid #ddd;padding:12px;margin-bottom:8px;border-radius:5px;box-shadow:0 2px 4px rgba(0,0,0,.05)}
-      form{margin-top:2rem;padding:1.5rem;border:1px solid #ddd;border-radius:5px;background-color:#fff}
-      input{display:block;width:calc(100% - 20px);padding:10px;margin-bottom:10px;border:1px solid #ccc;border-radius:4px}
-      button{padding:10px 15px;background-color:#007bff;color:white;border:none;border-radius:4px;cursor:pointer}
-      button:hover{background-color:#0056b3}
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        nav { margin-bottom: 20px; }
+        .product-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+        .product-card { border: 1px solid #ccc; padding: 15px; border-radius: 5px; }
+        .pagination { margin-top: 20px; }
+        .pagination a { margin: 0 10px; text-decoration: none; }
     </style>
 </head>
 <body>
-    <h1>{{title}}</h1>
-    <hr>
-    
+    <nav>
+        <a href="/products">Ver Productos</a>
+        </nav>
     {{{body}}}
 
-    <script src="/socket.io/socket.io.js"></script>
-
-    {{#if isRealTime}}
-      <script src="/js/index.js"></script>
-    {{/if}}
+    <script src="/js/index.js"></script>
 </body>
 </html>

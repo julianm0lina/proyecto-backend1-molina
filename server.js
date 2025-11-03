@@ -1,72 +1,51 @@
 // server.js
 import express from 'express';
-import { createServer } from 'http';
-import { Server } from 'socket.io';
-import handlebars from 'express-handlebars';
+import mongoose from 'mongoose';
+import { engine } from 'express-handlebars';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
+// Importación de Routers
 import productsRouter from './routes/products.router.js';
 import cartsRouter from './routes/carts.router.js';
 import viewsRouter from './routes/views.router.js';
-import ProductManager from './managers/ProductManager.js';
 
+// Configuración de __dirname
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+// Variables de entorno (o valores por defecto)
+const PORT = process.env.PORT || 8080;
+// IMPORTANTE: Reemplaza esta URL con tu string de conexión de MongoDB Atlas
+const MONGO_URL = process.env.MONGO_URL || 'mongodb+srv://julian:julian0301@cluster0.ybhe3bp.mongodb.net/ecommerce';
+
+// Inicialización de la app
 const app = express();
-const PORT = 8080;
 
-const httpServer = createServer(app);
-const io = new Server(httpServer);
-
-const productManager = new ProductManager(path.join(__dirname, './data/products.json'));
-
+// Middlewares
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public')));
 
-app.engine('handlebars', handlebars.engine());
-app.set('views', path.join(__dirname, 'views'));
+// Configuración de Handlebars
+app.engine('handlebars', engine());
 app.set('view engine', 'handlebars');
+app.set('views', path.join(__dirname, 'views'));
 
-app.use((req, res, next) => {
-    req.io = io;
-    next();
-});
-
-app.use('/', viewsRouter);
+// Rutas
 app.use('/api/products', productsRouter);
 app.use('/api/carts', cartsRouter);
+app.use('/', viewsRouter); // Rutas de vistas
 
-httpServer.listen(PORT, () => {
-    console.log(`🚀 Servidor activo y escuchando en el puerto ${PORT}`);
-});
-
-io.on('connection', (socket) => {
-    console.log(`✅ Nuevo cliente conectado: ${socket.id}`);
-
-    socket.on('addProduct', async (productData) => {
-        try {
-            await productManager.addProduct(productData);
-            const updatedProducts = await productManager.getProducts();
-            io.emit('updateProducts', updatedProducts);
-        } catch (error) {
-            console.error("Error al agregar producto:", error);
-        }
+// Conexión a MongoDB
+mongoose.connect(MONGO_URL)
+    .then(() => {
+        console.log('Conectado a MongoDB');
+        // Iniciar el servidor
+        app.listen(PORT, () => {
+            console.log(`Servidor escuchando en http://localhost:${PORT}`);
+        });
+    })
+    .catch(err => {
+        console.error('Error al conectar a MongoDB:', err.message);
     });
-
-    socket.on('deleteProduct', async (productId) => {
-        try {
-            await productManager.deleteProduct(parseInt(productId));
-            const updatedProducts = await productManager.getProducts();
-            io.emit('updateProducts', updatedProducts);
-        } catch (error) {
-            console.error("Error al eliminar producto:", error);
-        }
-    });
-    
-    socket.on('disconnect', () => {
-        console.log(`❌ Cliente desconectado: ${socket.id}`);
-    });
-});

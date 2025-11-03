@@ -1,0 +1,33 @@
+<h1>{{title}}</h1>
+
+{{! --- Controles de Paginación --- }}
+<div class="pagination">
+    {{#if pagination.hasPrevPage}}
+        <a href="{{pagination.prevLink}}">« Anterior</a>
+    {{else}}
+        <span>« Anterior</span>
+    {{/if}}
+    
+    <span>Página {{pagination.page}} de {{pagination.totalPages}}</span>
+    
+    {{#if pagination.hasNextPage}}
+        <a href="{{pagination.nextLink}}">Siguiente »</a>
+    {{else}}
+        <span>Siguiente »</span>
+    {{/if}}
+</div>
+
+{{! --- Lista de Productos --- }}
+<div class="product-list">
+    {{#each products}}
+        <div class="product-card">
+            <h3>{{this.title}}</h3>
+            <p>Categoría: {{this.category}}</p>
+            <p>Precio: ${{this.price}}</p>
+            <p>Disponibilidad: {{#if this.status}}Disponible{{else}}Agotado{{/if}}</p>
+            
+            {{! Opción: Link a detalle }}
+            <a href="/products/{{this._id}}">Ver Detalles</a>
+        </div>
+    {{/each}}
+</div>
